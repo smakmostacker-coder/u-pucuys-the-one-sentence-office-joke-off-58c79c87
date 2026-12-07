@@ -40,10 +40,20 @@ if (LINE.includes("\n") || LINE.includes("\r")) {
 if (LINE.trim() !== LINE) {
   throw new Error("entry must not start or end with whitespace");
 }
-// Sentence-structure guard: a terminator inside the line must end its
-// sentence cleanly (a space and a capital next), and terminators must
-// never double — otherwise the ticket's 214-comment thread trips over
-// itself before the fan-club punchline.
+// Sentence-structure guard: exactly one sentence, so exactly one
+// terminator, and it must sit at the very end — the brief scores one
+// sentence, and a second clause pretending to be a sentence would read
+// as a padded version of the same joke.
+if ((LINE.match(/[.!?]/g) ?? []).length !== 1) {
+  throw new Error("entry must be exactly one sentence");
+}
+if (!/[.!?]$/.test(LINE)) {
+  throw new Error("entry must end with its sentence terminator");
+}
+// A terminator inside the line must end its sentence cleanly (a space
+// and a capital next), and terminators must never double — otherwise
+// the ticket's 214-comment thread trips over itself before the
+// fan-club punchline.
 if (/[.!?]{2,}/.test(LINE)) {
   throw new Error("entry must not contain doubled sentence terminators");
 }
